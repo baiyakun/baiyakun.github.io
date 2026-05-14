@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Codex 切换 Provider 后恢复历史对话 | Bai&#39;s Blogs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="前两天切了一下 Codex 的 Provider。 切完一看，历史对话没了。 不是少一两条，是整个 Recent 像被清空了一样。说实话，第一眼真有点脑瓜子嗡嗡的。我还以为自己把 ~&#x2F;.codex 干碎了。 冷静两分钟后发现，事情没那么玄乎。 会话文件还在。SQLite 也还在。问题是 Codex 现在换了一个 Provider 视角，旧会话挂在老 Provider 名下，UI 查当前 Provi">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Codex 切换 Provider 后恢复历史对话">
+<meta property="og:url" content="https://baiyakun.github.io/2026/05/14/Codex-%E5%88%87%E6%8D%A2-Provider-%E5%90%8E%E6%81%A2%E5%A4%8D%E5%8E%86%E5%8F%B2%E5%AF%B9%E8%AF%9D/index.html">
+<meta property="og:site_name" content="Bai&#39;s Blogs">
+<meta property="og:description" content="前两天切了一下 Codex 的 Provider。 切完一看，历史对话没了。 不是少一两条，是整个 Recent 像被清空了一样。说实话，第一眼真有点脑瓜子嗡嗡的。我还以为自己把 ~&#x2F;.codex 干碎了。 冷静两分钟后发现，事情没那么玄乎。 会话文件还在。SQLite 也还在。问题是 Codex 现在换了一个 Provider 视角，旧会话挂在老 Provider 名下，UI 查当前 Provi">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-05-14T04:18:46.000Z">
+<meta property="article:modified_time" content="2026-05-14T04:26:20.135Z">
+<meta property="article:author" content="Yakun Bai">
+<meta property="article:tag" content="Codex">
+<meta property="article:tag" content="codex-provider-sync">
+<meta property="article:tag" content="Provider">
+<meta property="article:tag" content="历史对话恢复">
+<meta property="article:tag" content="SQLite">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Bai's Blogs" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 7.3.0"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Bai&#39;s Blogs</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://baiyakun.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-Codex-切换-Provider-后恢复历史对话" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/05/14/Codex-%E5%88%87%E6%8D%A2-Provider-%E5%90%8E%E6%81%A2%E5%A4%8D%E5%8E%86%E5%8F%B2%E5%AF%B9%E8%AF%9D/" class="article-date">
+  <time class="dt-published" datetime="2026-05-14T04:18:46.000Z" itemprop="datePublished">2026-05-14</time>
+</a>
+    
+  <div class="article-category">
+    <a class="article-category-link" href="/categories/AI-%E5%B7%A5%E5%85%B7/">AI 工具</a>
+  </div>
+
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      Codex 切换 Provider 后恢复历史对话
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>前两天切了一下 Codex 的 Provider。</p>
+<p>切完一看，历史对话没了。</p>
+<p>不是少一两条，是整个 Recent 像被清空了一样。说实话，第一眼真有点脑瓜子嗡嗡的。我还以为自己把 <code>~/.codex</code> 干碎了。</p>
+<p>冷静两分钟后发现，事情没那么玄乎。</p>
+<p>会话文件还在。SQLite 也还在。问题是 Codex 现在换了一个 Provider 视角，旧会话挂在老 Provider 名下，UI 查当前 Provider 的记录，查不到。</p>
+<p>这就很绝。</p>
+<p>数据没丢，入口没了。</p>
+<p>像你人还在公司，工牌部门改了，门禁系统说：兄弟，没你。</p>
+<h2 id="先别删-codex"><a href="#先别删-codex" class="headerlink" title="先别删 ~&#x2F;.codex"></a>先别删 ~&#x2F;.codex</h2><p>遇到这种情况，第一反应千万别是：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">rm</span> -rf ~/.codex</span><br></pre></td></tr></table></figure>
+
+<p>这操作太豪放了。排障还没开始，证据先让你扬了。</p>
+<p>更靠谱的做法是用 <a target="_blank" rel="noopener" href="https://github.com/Dailin521/codex-provider-sync">codex-provider-sync</a> 看一下本地状态。</p>
+<p>安装：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install -g git+https://github.com/Dailin521/codex-provider-sync.git</span><br></pre></td></tr></table></figure>
+
+<p>看状态：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider status</span><br></pre></td></tr></table></figure>
+
+<p>同步到当前 Provider：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider <span class="built_in">sync</span></span><br></pre></td></tr></table></figure>
+
+<p>然后重启 Codex Desktop，或者重新打开 Codex CLI。</p>
+<p>大多数“历史突然没了”的情况，到这一步就回来了。不是玄学，是 metadata 对上了。</p>
+<h2 id="要指定-Provider-怎么办"><a href="#要指定-Provider-怎么办" class="headerlink" title="要指定 Provider 怎么办"></a>要指定 Provider 怎么办</h2><p>如果你知道要同步到哪个 Provider，可以直接指定：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider <span class="built_in">sync</span> --provider openai</span><br></pre></td></tr></table></figure>
+
+<p><code>openai</code> 换成你自己的 provider id。</p>
+<p>如果你不只是修历史，还想把 Codex 当前默认 Provider 一起切过去：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider switch &lt;provider-id&gt;</span><br></pre></td></tr></table></figure>
+
+<p>比如：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider switch apigather</span><br></pre></td></tr></table></figure>
+
+<p>这个命令会改 <code>~/.codex/config.toml</code> 里的 <code>model_provider</code>，再顺手同步历史会话相关状态。</p>
+<p>别手滑。</p>
+<p>Provider id 写错了，历史不是回不来，是你又给它换了个新门牌。到时候你看着三套 Provider 名字互相打架，真的会想给自己来一拳。</p>
+<h2 id="它到底修了什么"><a href="#它到底修了什么" class="headerlink" title="它到底修了什么"></a>它到底修了什么</h2><p>Codex 的历史对话不是一个 <code>history.json</code> 孤零零躺在那。</p>
+<p>本地大概会涉及这些东西：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">~/.codex/sessions</span><br><span class="line">~/.codex/archived_sessions</span><br><span class="line">~/.codex/state_5.sqlite</span><br><span class="line">.codex-global-state.json</span><br><span class="line">~/.codex/config.toml</span><br></pre></td></tr></table></figure>
+
+<p><code>sessions</code> 里是会话 rollout。</p>
+<p><code>archived_sessions</code> 里是归档会话。</p>
+<p><code>state_5.sqlite</code> 是 Codex Desktop &#x2F; app-server 用来查线程、项目、展示状态的本地库。</p>
+<p><code>.codex-global-state.json</code> 里可能挂着项目路径一类的全局状态。</p>
+<p><code>config.toml</code> 里有当前的 <code>model_provider</code>。</p>
+<p>坑就出在这里。</p>
+<p>你切了 Provider，当前配置变了。但旧会话文件和 SQLite 里的线程记录，可能还写着旧 Provider。</p>
+<p>UI 查历史的时候，不是傻乎乎扫一遍所有文件。它会走索引，会看项目，会看状态，也可能会按 Provider 过滤。</p>
+<p>于是出现一个很恶心的现象：</p>
+<p>文件还在。</p>
+<p>数据库还在。</p>
+<p>但列表不展示。</p>
+<p>这类问题工程上特别常见。不是存储层炸了，是索引层和配置层没对齐。缓存、索引、配置三件套一旦分家，就开始整活。</p>
+<p><code>codex-provider-sync</code> 干的活就很朴素：把这些地方的 Provider 相关状态重新对齐。</p>
+<p>它不是在“找回被删除的聊天记录”。</p>
+<p>它是在告诉 Codex：这些旧会话也属于当前这个 Provider 视角，别装看不见。</p>
+<h2 id="备份别跳过"><a href="#备份别跳过" class="headerlink" title="备份别跳过"></a>备份别跳过</h2><p>好在这个工具不是上来就裸奔改库。</p>
+<p>执行 <code>sync</code> 或 <code>switch</code> 前，它会创建备份，路径类似：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">~/.codex/backups_state/provider-sync/&lt;timestamp&gt;</span><br></pre></td></tr></table></figure>
+
+<p>如果同步完发现不对，直接回滚：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider restore ~/.codex/backups_state/provider-sync/&lt;timestamp&gt;</span><br></pre></td></tr></table></figure>
+
+<p>也可以只恢复部分内容：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">codex-provider restore ~/.codex/backups_state/provider-sync/&lt;timestamp&gt; --no-config</span><br><span class="line">codex-provider restore ~/.codex/backups_state/provider-sync/&lt;timestamp&gt; --no-db</span><br><span class="line">codex-provider restore ~/.codex/backups_state/provider-sync/&lt;timestamp&gt; --no-sessions</span><br></pre></td></tr></table></figure>
+
+<p>备份太多就清一下：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider prune-backups --keep 5</span><br></pre></td></tr></table></figure>
+
+<p>我个人建议，每次动 <code>~/.codex</code> 这种状态目录，都先确认备份在不在。别嫌麻烦。真翻车了，备份就是你最后的氧气瓶。</p>
+<h2 id="几个真实踩坑点"><a href="#几个真实踩坑点" class="headerlink" title="几个真实踩坑点"></a>几个真实踩坑点</h2><p><code>codex-provider-sync</code> 依赖新版本 Node。</p>
+<p>如果 Node 太老，可能直接在 <code>node:sqlite</code> 这里跪了。</p>
+<p>先看版本：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">node -v</span><br></pre></td></tr></table></figure>
+
+<p>不够新就升级。别跟运行时报错硬刚，没意义。</p>
+<p>还有一个坑：Codex Desktop 正开着时，<code>state_5.sqlite</code> 可能被占用。</p>
+<p>这时候同步失败，不一定是工具有毛病。先退出 Codex，再跑：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider <span class="built_in">sync</span></span><br></pre></td></tr></table></figure>
+
+<p>再说一个更烦的：<code>encrypted_content</code>。</p>
+<p>如果旧会话里有加密内容，跨 Provider 或跨账号后，工具通常只能把列表救回来。你能看到旧会话，但继续对话、压缩上下文、重新读取加密片段时，还是可能报错。</p>
+<p>这个别怪工具。</p>
+<p>加密内容本来就和账号、Provider、密钥上下文绑在一起。你不能拿 A 家保险柜钥匙去开 B 家保险柜。打不开正常。能打开才吓人。</p>
+<p>还有 Desktop 的 Recent 列表。</p>
+<p>它有时候只展示一部分。CLI <code>/resume</code> 能看到的，Desktop 首屏不一定马上露出来。</p>
+<p>这时候先跑：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider status</span><br></pre></td></tr></table></figure>
+
+<p>看看诊断结果，别急着下结论。</p>
+<h2 id="我对这个问题的判断"><a href="#我对这个问题的判断" class="headerlink" title="我对这个问题的判断"></a>我对这个问题的判断</h2><p>这不是“Codex 把历史删了”。</p>
+<p>更像是本地状态系统没做 Provider 迁移。</p>
+<p>你可以把它理解成几份数据各说各话：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">config.toml：当前 Provider 是 A</span><br><span class="line">sessions：旧会话还写着 Provider B</span><br><span class="line">state_5.sqlite：线程索引还按 B 记着</span><br><span class="line">Desktop：我只查 A，B 是谁，不认识</span><br></pre></td></tr></table></figure>
+
+<p>然后用户视角就是：我历史呢？</p>
+<p>工程师视角就是：哦，状态一致性炸了。</p>
+<p>这也是为什么我不喜欢很多应用把关键状态散在文件、SQLite、缓存、配置里。性能是好了，体验也顺了，但迁移逻辑一旦漏一环，用户看到的就是“数据没了”。</p>
+<p>这个坑很典型。</p>
+<p>不是数据层真没了。</p>
+<p>是展示层没路过去。</p>
+<p><code>codex-provider-sync</code> 正好把这条路补上。</p>
+<h2 id="我的推荐流程"><a href="#我的推荐流程" class="headerlink" title="我的推荐流程"></a>我的推荐流程</h2><p>切 Provider 后历史不见了，就按这个来：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">npm install -g git+https://github.com/Dailin521/codex-provider-sync.git</span><br><span class="line">codex-provider status</span><br><span class="line">codex-provider <span class="built_in">sync</span></span><br></pre></td></tr></table></figure>
+
+<p>如果你以后就用新 Provider：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider switch &lt;provider-id&gt;</span><br></pre></td></tr></table></figure>
+
+<p>如果炸了：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codex-provider restore ~/.codex/backups_state/provider-sync/&lt;timestamp&gt;</span><br></pre></td></tr></table></figure>
+
+<p>别一上来删目录。</p>
+<p>别手写 SQLite。</p>
+<p>别边开着 Codex Desktop 边强改状态库。</p>
+<p>先看状态，再同步，再重启。三板斧下去，基本就知道问题在哪了。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://baiyakun.github.io/2026/05/14/Codex-%E5%88%87%E6%8D%A2-Provider-%E5%90%8E%E6%81%A2%E5%A4%8D%E5%8E%86%E5%8F%B2%E5%AF%B9%E8%AF%9D/" data-id="cmp4zn4h70000exqdhqgdc4wo" data-title="Codex 切换 Provider 后恢复历史对话" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Codex/" rel="tag">Codex</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/Provider/" rel="tag">Provider</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/SQLite/" rel="tag">SQLite</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/codex-provider-sync/" rel="tag">codex-provider-sync</a></li><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E5%8E%86%E5%8F%B2%E5%AF%B9%E8%AF%9D%E6%81%A2%E5%A4%8D/" rel="tag">历史对话恢复</a></li></ul>
+
+    </footer>
+  </div>
+  
+    
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">分类</h3>
+    <div class="widget">
+      <ul class="category-list"><li class="category-list-item"><a class="category-list-link" href="/categories/AI-%E5%B7%A5%E5%85%B7/">AI 工具</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/Codex/" rel="tag">Codex</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/Provider/" rel="tag">Provider</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/SQLite/" rel="tag">SQLite</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/codex-provider-sync/" rel="tag">codex-provider-sync</a></li><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E5%8E%86%E5%8F%B2%E5%AF%B9%E8%AF%9D%E6%81%A2%E5%A4%8D/" rel="tag">历史对话恢复</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/Codex/" style="font-size: 10px;">Codex</a> <a href="/tags/Provider/" style="font-size: 10px;">Provider</a> <a href="/tags/SQLite/" style="font-size: 10px;">SQLite</a> <a href="/tags/codex-provider-sync/" style="font-size: 10px;">codex-provider-sync</a> <a href="/tags/%E5%8E%86%E5%8F%B2%E5%AF%B9%E8%AF%9D%E6%81%A2%E5%A4%8D/" style="font-size: 10px;">历史对话恢复</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/05/">五月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/05/14/Codex-%E5%88%87%E6%8D%A2-Provider-%E5%90%8E%E6%81%A2%E5%A4%8D%E5%8E%86%E5%8F%B2%E5%AF%B9%E8%AF%9D/">Codex 切换 Provider 后恢复历史对话</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 Yakun Bai<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>
